@@ -1,0 +1,27 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Floppy railway gun prompt | Jin</title><link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="../../style.css"></head>
+<body><div class="wrap" style="padding-top:6vh">
+<a class="back" href="../../">&larr; back</a>
+<h1>Make anything floppy in Blender</h1>
+<p class="bio">the prompt i gave Claude Code to turn a stiff railway-gun barrel into a noodle. works on any long object: barrels, poles, tails, antennas.</p>
+<img class="hero" src="thumb.jpg" alt="floppy barrel in Blender">
+<h2 style="font-size:18px;margin:28px 0 8px">The prompt</h2>
+<pre id="p">You are working in Blender (4.2 or newer) through Python. Make the long object I name floppy, like heavy rubber, using the free "Jiggle Physics" add-on from extensions.blender.org.
+
+Object: [NAME OF YOUR OBJECT, e.g. "Barrel"]
+
+1. Install and enable the Jiggle Physics add-on if it is not on yet.
+2. Build an armature along the object: one rigid root bone for the part that must stay stiff (the base), then 8-12 connected bones out to the tip. Bone length = remaining length / bone count.
+3. If the mesh has few vertices along its length, add loop cuts about every 1% of its length so it can bend smoothly.
+4. Skin the mesh to the bones with smooth weights (each vertex shared between the two nearest bone centres), Armature modifier with Preserve Volume on. Parts that must not bend stay 100% on the root bone.
+5. Turn on jiggle for every bone except the root. Start with: angle elasticity 0.6, friction 0.2, air drag 0, gravity 1.0, and make each bone a little softer toward the tip (x0.975 per bone).
+   - floppier: lower angle elasticity (0.3 = very limp, below 0.15 = hangs like a rope)
+   - it never stops wobbling: raise friction (0.04 = endless tentacle, 0.4 = slow syrup)
+6. Animate only the root (rotate it up and down, or spin the whole object) and let the jiggle do the rest. To make it "give up" at a moment, keyframe angle elasticity down from 0.6 to 0.3.
+7. Add a ground plane as a jiggle collider so the tip cannot sink into the floor.
+8. Play the timeline, check that nothing sags before the moment you want, and render a short viewport clip.
+
+After each step, show me a viewport screenshot and tell me the numbers you used.</pre>
+<button onclick="navigator.clipboard.writeText(document.getElementById('p').innerText);this.textContent='copied'">copy prompt</button>
+<p class="bio" style="margin-top:28px;font-size:14px">tip: paste it into Claude Code with Blender open through an MCP server, or have Claude write it as a script you run in Blender's Scripting tab.</p>
+</div></body></html>
