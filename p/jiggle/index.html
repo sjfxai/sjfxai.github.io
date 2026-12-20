@@ -64,6 +64,6 @@ STEP 9 - CHECK AND DELIVER
 - Play the timeline and render a short viewport preview (or contact sheet of ~12 frames). Look at it yourself: no tearing, no clipping into the floor, no frozen first frame, no sudden snap on the last frame.
 - Bake the jiggle if I asked for a baked file, so it plays in Blender without the add-on.
 - Report the final settings, the files you saved, and anything that still looks wrong, then ask me (with AskUserQuestion) whether I want it stiffer, floppier, or a different motion.</pre>
-<button onclick="navigator.clipboard.writeText(document.getElementById('p').innerText);this.textContent='copied'">copy prompt</button>
+<button onclick="navigator.clipboard.writeText(document.getElementById('p').innerText);this.textContent='copied';window.goatcounter&&window.goatcounter.count&&window.goatcounter.count({path:'copy/jiggle',title:'copy jiggle prompt',event:true})">copy prompt</button>
 <p class="bio" style="margin-top:28px;font-size:14px">paste it into Claude Code. Claude will ask you a few questions first, then build it step by step.</p>
-</div></body></html>
+</div><script data-goatcounter="https://sjfxai.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script></body></html>
