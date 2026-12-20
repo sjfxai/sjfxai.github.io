@@ -1,7 +1,7 @@
 :root{--bg:#F4EFE6;--card:#FBF8F2;--ink:#2a2620;--mute:#7a7164;--gold:#B8901F;--line:#E4DCCD}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Onest,system-ui,sans-serif}
-.wrap{max-width:560px;margin:0 auto;padding:22vh 20px 64px}
+.wrap{max-width:560px;margin:0 auto;padding:10vh 20px 64px}
 .me{text-align:center}
 .me img{width:112px;height:112px;border-radius:50%;object-fit:cover;}
 h1{font-size:24px;margin:16px 0 4px}
