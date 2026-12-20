@@ -6,22 +6,64 @@
 <p class="bio">the prompt i gave Claude Code to turn a stiff railway-gun barrel into a noodle. works on any long object: barrels, poles, tails, antennas.</p>
 <img class="hero" src="thumb.jpg" alt="floppy barrel in Blender">
 <h2 style="font-size:18px;margin:28px 0 8px">The prompt</h2>
-<pre id="p">You are working in Blender (4.2 or newer) through Python. Make the long object I name floppy, like heavy rubber, using the free "Jiggle Physics" add-on from extensions.blender.org.
+<pre id="p">You are my Blender technical artist. Using Python in Blender (4.2 or newer), make one long object in my scene floppy, like heavy rubber, with the free "Jiggle Physics" add-on from extensions.blender.org. Work in small steps and check your own work after each one.
 
-Object: [NAME OF YOUR OBJECT, e.g. "Barrel"]
+STEP 0 - ASK ME FIRST
+Before you touch the scene, use the AskUserQuestion tool to ask me these questions (one round, multiple choice where possible):
+1. Which object should become floppy? (list the mesh objects in my scene as options)
+2. Which end stays fixed, and which end is the free tip?
+3. How floppy? (slightly bendy / heavy rubber / wet noodle / hangs like a rope)
+4. What motion do I want? (up-and-down shake / fire and recoil, then go limp / spin like a helicopter rotor / I will drag it myself in the viewport)
+5. Output: live file I can play with, a baked animation, a viewport video, or all three?
+If the scene has only one long mesh, still confirm it with me.
 
-1. Install and enable the Jiggle Physics add-on if it is not on yet.
-2. Build an armature along the object: one rigid root bone for the part that must stay stiff (the base), then 8-12 connected bones out to the tip. Bone length = remaining length / bone count.
-3. If the mesh has few vertices along its length, add loop cuts about every 1% of its length so it can bend smoothly.
-4. Skin the mesh to the bones with smooth weights (each vertex shared between the two nearest bone centres), Armature modifier with Preserve Volume on. Parts that must not bend stay 100% on the root bone.
-5. Turn on jiggle for every bone except the root. Start with: angle elasticity 0.6, friction 0.2, air drag 0, gravity 1.0, and make each bone a little softer toward the tip (x0.975 per bone).
-   - floppier: lower angle elasticity (0.3 = very limp, below 0.15 = hangs like a rope)
-   - it never stops wobbling: raise friction (0.04 = endless tentacle, 0.4 = slow syrup)
-6. Animate only the root (rotate it up and down, or spin the whole object) and let the jiggle do the rest. To make it "give up" at a moment, keyframe angle elasticity down from 0.6 to 0.3.
-7. Add a ground plane as a jiggle collider so the tip cannot sink into the floor.
-8. Play the timeline, check that nothing sags before the moment you want, and render a short viewport clip.
+STEP 1 - INSPECT
+- Read the object: real length (in metres), main axis, vertex count along that axis, modifiers, parent and children.
+- Report the numbers before changing anything. Save a copy of the file first.
 
-After each step, show me a viewport screenshot and tell me the numbers you used.</pre>
+STEP 2 - ADD-ON
+- Check if Jiggle Physics is installed. If not, install it from extensions.blender.org and enable it. Do not change any other preferences.
+
+STEP 3 - GEOMETRY
+- The mesh needs enough edge loops along its length to bend smoothly: at least one loop every 1-2% of its length.
+- If it has fewer, add loop cuts on a duplicate (keep the original hidden as a backup). Keep separate parts (rings, bolts, caps) as they are and skin them the same way.
+
+STEP 4 - RIG
+- Create an armature along the main axis: one rigid ROOT bone covering the part that must never bend (the base, the first ~20-30% of the length), then 8-12 connected bones out to the tip.
+- Bone length = (remaining length) / (bone count). Name them root, jiggle_01 ... jiggle_N.
+- Parent the armature to whatever moves the object (a turret, a hand, a vehicle), so that motion drives the jiggle.
+
+STEP 5 - SKINNING
+- Weight every vertex smoothly between the two nearest bone centres (linear falloff, weights sum to 1).
+- Everything inside the rigid base gets 100% root.
+- Armature modifier with Preserve Volume ON. Check in pose mode that rotating one bone bends the mesh without tearing or collapsing.
+
+STEP 6 - JIGGLE SETTINGS
+Turn jiggle ON for every bone except root. Starting values (adjust to my answer in step 0):
+- slightly bendy: angle elasticity 0.75, friction 0.25
+- heavy rubber: angle elasticity 0.6, friction 0.2
+- wet noodle: angle elasticity 0.3, friction 0.15
+- rope: angle elasticity 0.14, friction 0.08, air drag 0.02
+- gravity 1.0, root / length / soften at 1 / 1 / 0, and each bone ~2.5% softer than the one before it toward the tip.
+How the two main sliders behave:
+- angle elasticity is applied every frame, so small changes matter a lot; the useful range is narrow.
+- friction is drag relative to the parent bone: too low (under ~0.05) and a long object never settles and curls into loops; too high (over ~0.4) and it moves like syrup.
+
+STEP 7 - COLLISION
+- Add the ground (and any big nearby surface) as a jiggle collider so the tip never sinks through the floor. Check the lowest point of the mesh on every frame and report it.
+
+STEP 8 - MOTION
+Animate ONLY the root or its parent and let the jiggle do the rest:
+- shake: rotate the root up and down (about +/-12 degrees, 0.5-1 Hz, uneven so it feels human).
+- fire and go limp: a fast recoil along the axis (back in ~0.3 s, return over ~3 s), then keyframe angle elasticity down (e.g. 0.6 to 0.3) right after the shot so it "gives up".
+- helicopter: tilt the root up, then spin the whole object around its vertical axis, speeding up over a few seconds (spinning the object around its own long axis will not swing the tip; it has to sweep a cone).
+- Use 60 frames of pre-roll so the jiggle is settled before the shot starts.
+- IMPORTANT: nothing should sag or wobble before the moment the gag happens. If it does, keep the bones stiff (high elasticity) until that frame, then soften them.
+
+STEP 9 - CHECK AND DELIVER
+- Play the timeline and render a short viewport preview (or contact sheet of ~12 frames). Look at it yourself: no tearing, no clipping into the floor, no frozen first frame, no sudden snap on the last frame.
+- Bake the jiggle if I asked for a baked file, so it plays in Blender without the add-on.
+- Report the final settings, the files you saved, and anything that still looks wrong, then ask me (with AskUserQuestion) whether I want it stiffer, floppier, or a different motion.</pre>
 <button onclick="navigator.clipboard.writeText(document.getElementById('p').innerText);this.textContent='copied'">copy prompt</button>
-<p class="bio" style="margin-top:28px;font-size:14px">tip: paste it into Claude Code with Blender open through an MCP server, or have Claude write it as a script you run in Blender's Scripting tab.</p>
+<p class="bio" style="margin-top:28px;font-size:14px">paste it into Claude Code. Claude will ask you a few questions first, then build it step by step.</p>
 </div></body></html>
