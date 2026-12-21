@@ -1,0 +1,63 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>city carrier | Jin</title><link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="../../style.css"></head>
+<body><div class="wrap" style="padding-top:6vh">
+<a class="back" href="../">&larr; all prompts</a>
+<h1>city carrier</h1>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><img class="hero" src="cover.jpg" alt="176 m city carrier on the moon"><img class="hero" src="wheel.jpg" alt="16 m radial piston wheel close-up"></div>
+<h2 style="font-size:18px;margin:28px 0 8px">The prompt</h2>
+<pre id="p">You are my Blender technical artist. Using Python in Blender 5.2, run headless, build a colossal moon &quot;city carrier&quot;: a 176 m vehicle with a neon city on its deck, standing on 8 legs with 2 giant wheels each (16 wheels), driving on real rigid-body physics. This is a big project. Work big to small in the stages below. Before each stage, post the full named parts list and wait for my OK. After each stage render stills, look at them yourself, report numbers and fix problems before going on. One script per part (wheel, leg, hull, city, drive, look) that the next one reuses.
+
+UNITS AND AXES
+Metres, kg, seconds, 24 fps. +X = driving direction, Z = up.
+
+STAGE 1 - BIG FORM (clay, Workbench)
+- Hull 176 m long, deck at 40 m, bow and stern ramps, hangar openings in the sides, wheel houses.
+- 8 legs in 4 pairs at x = -59.5, -17.5, +17.5, +59.5 and y = +-20.5.
+- Show me 3 form options as stills from the same low three-quarter camera.
+
+STAGE 2 - THE WHEEL (16 m diameter radial piston wheel)
+- Radius 8 m, width 7.6 m. 18 tread shoes around x 3 rows = 54 shoes.
+- HUB: drum, row flanges, bolt flange, finned cone, cap, manifold ring, axle stub.
+- STRUT (x54): base flange, cylinder sleeve with cooling fins, gland nut, chrome rod, dust boot, spring cups, coil spring, rod eye, feed hose with fittings.
+- SHOE (x54): V-shaped cast steel slab 0.7 m thick with chamfered edges, rim lip, V grip rib, 4 counterbored bolt pockets with hex bolts and washers, 2 underside lugs, clevis pin, edge guards on the outer rows, chain links to the next shoe.
+- Build the wheel ROUND. The flat contact patch must come from physics (each shoe on a radial spring-slider), never from modelling the bottom flat.
+- Clay stills from 4 angles, then a part-by-part assembly clip (hub, then struts, then shoes, then cone).
+
+STAGE 3 - ONE LEG
+- Rocker beam with two wheels, axles 8.5 m in front of and behind the pivot. Pivot at 10.6 m height. Beam: web plates with lightening holes, flange strips, weld beads, stiffeners, doubler plates with bolts, a catwalk with handrail.
+- Pivot: pin, bronze bushings, retainer caps with bolts.
+- Drive unit at each axle: axle housing, gearbox with ribs, brake disc and calipers, finned electric motor, terminal box, conduits.
+- Kingpost: fork with prongs and bosses, crown at 15.8 m, inner post, collar, bump stops, ladder.
+- Main suspension: outer cylinder from 18.0 to 22.4 m, gland ring, bands, bellows, 2 rams with lugs and pins, 2 accumulators with pipes.
+- Slew ring at 22.4 m with gear teeth, 2 slew motors with pinions and guards. Steering arms and 2 steering rams.
+- Valve block with solenoids, hard pipes, flex hoses, mount plate at 23.5 m, beacons, hazard panel.
+- Test the leg ALONE before using it 8 times: (a) drop it and let it land; (b) roll it under motor power at 2-3 m/s up an 8.5 m wedge ramp onto a 4.8 m high deck and off a vertical ledge. Use proxy collision boxes the size of the real parts; tiny proxies make the drop explode. Report beam tilt range, main strut travel (limit 1.6 m), shoe compression (limit 2.4 m) and the lowest shoe point against the floor (must never go below it).
+
+STAGE 4 - HULL AND CITY
+- Hull: keel, frames, longitudinals, ring grids above each leg, side plates with ribs, doors, radiators, windows, bow and stern, hangars with elevators, deck plates, deck edge gallery with rails and nets, a neon groove along the edge, sensor towers, hull markings.
+- City on the deck: tall sci-fi high-rises (setbacks, antenna spires, lit windows), two glass domes with gardens of real CC0 tree models, roof gardens in soil planters, a runway canyon between tower rows with real-word neon signs (FUEL, OXYGEN, MARKET, BANK, TOOLS, OPEN), globe lamps, light boxes, and an original stealth jet parked on the runway.
+- Merge each leg by colour and instance it 8 times to keep the scene light.
+
+STAGE 5 - DRIVE (Bullet)
+- Bake on light proxy bodies only, then apply the per-frame transforms to the detailed meshes (save location + rotation per body per frame).
+- Hull: one body, guided so it cannot yaw or drift sideways; x, z, pitch and roll free. Per leg: post sliding in the hull on the main spring-damper (z only), rocker beam on a pin joint (+-0.4 rad), 2 wheel hubs on hinges with an angular MOTOR each. Per wheel: 54 shoes, each a convex-hull body on a radial spring-slider to its hub; the hub never touches the ground.
+- Main spring per leg from frequency: k = m x (2 pi x 1.0 Hz)^2, damping ratio about 0.3, where m = hull mass / 8. Shoe springs from the same rule with the shoe&#x27;s share of the load.
+- Moon gravity 1.62 m/s2. Friction 0.9 on shoes and ground (Bullet multiplies both). Separate collision layers per body type.
+- Start with every leg already resting on the terrain (beam pre-tilted, post pre-slid, 5 cm gap), so nothing drops at frame 1. Settle 36 frames, ramp the motors to 3 m/s over 144 frames, clip 240 frames.
+- Terrain: rolling relief with mounds and low ridges in the wheel lanes, one passive triangle mesh on a 1 m grid.
+- Report: speed min/max/mean, hull pitch and roll, hull heave, beam tilt per leg, slip per wheel. Hull pitch should stay under 1 degree.
+
+STAGE 6 - LOOK, CAMERA, RENDER
+- Dark moon: black sky, low hard sun from the side, neon emission strength about 4, lit windows about 2, glare on bright lights, AgX, exposure about -0.4.
+- Materials: dark painted steel with edge wear, cast steel for shoes, chrome rods, dusty regolith ground with wheel lanes.
+- Three final shots, each 3.5 s, camera position = start + constant velocity x time, fixed aim, no keys, no ease, no shake, moving on the first and the last frame:
+  1. 24 mm low hero near the front wheels, aimed up, the carrier driving at the lens, camera tracking sideways at 2 m/s.
+  2. 85 mm wheel macro on a turning front wheel: shoes, pistons, bolts.
+  3. 21 mm push down the runway canyon between the towers, riding with the hull.
+- Process shots (assembly of wheel, leg and hull) in a Blender viewport look: grey background, floor grid at z = 0, red X and green Y axis lines, flat tinted colours per part group, mesh edge lines over the solid render.
+- Cycles 1080 x 1920, test frames at 40 samples first (first, middle, last frame of each shot), then the full render at 128 samples with denoise. Skip frames that already exist so I can resume.
+
+DELIVER
+One script per stage, clay stills, the leg test clips, the drive cache with its metrics JSON, the three final MP4s and the process clips.</pre>
+<button onclick="navigator.clipboard.writeText(document.getElementById('p').innerText);this.textContent='copied';window.goatcounter&&window.goatcounter.count&&window.goatcounter.count({path:'copy/city-carrier',title:'copy city-carrier prompt',event:true})">copy prompt</button>
+</div><script data-goatcounter="https://sjfxai.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script></body></html>

@@ -1,0 +1,64 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>six-wheel rover | Jin</title><link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="../../style.css"></head>
+<body><div class="wrap" style="padding-top:6vh">
+<a class="back" href="../">&larr; all prompts</a>
+<h1>six-wheel rover</h1>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><img class="hero" src="cover.jpg" alt="rover suspension close-up on the moon"><img class="hero" src="low.jpg" alt="rover on six wheels, low front view"></div>
+<h2 style="font-size:18px;margin:28px 0 8px">The prompt</h2>
+<pre id="p">You are my Blender technical artist. Using Python in Blender 5.2, run headless, put six detailed double-wishbone suspension corners on a six-wheel lunar rover and drive it over random bumpy moon ground with rigid-body physics. Nothing on the rover is keyframed. Work in the steps below. After each step render a check image, look at it yourself, report the numbers I ask for and fix problems before going on.
+
+UNITS AND AXES
+Metres, kg, seconds, 24 fps. +X = driving direction, +Y = left, Z = up. Everything is built by script from an empty scene.
+
+STEP 1 - PARTS LIST FIRST
+Post the parts table for one corner and for the rover body (name, job, connects to, size, material). Wait for my OK.
+
+STEP 2 - BUILD ONE CORNER AS A FUNCTION
+Write build_corner(x, side) that creates one complete corner, every part its own object with its origin on its pivot:
+- Lower A-arm: frame pivot (y 0.60, z 0.62) to ball joint (1.22, 0.56), with bush sleeves and rubber bushes.
+- Upper A-arm: (0.66, 0.97) to (1.20, 0.94).
+- Cast upright with two ball joints, hub, vented brake disc, floating caliper.
+- Twin coil-over dampers at x +-0.15 from a tower at (0.74, 1.50) to the lower arm at (1.02, 0.635): orange body, chrome rod, yellow coil spring, bump stop.
+- Drive shaft with two CV joints and rubber boots.
+- Off-road tyre (rolling radius 0.75 m) on a steel rim, lug nuts, pivot bolts, damper pins.
+(y values are outboard distances from the rover centre line.)
+Materials: dark painted frame, light grey arms, cast iron upright, zinc bolts, chrome rods, orange dampers, yellow springs, black rubber. Edge wear only.
+Then call it six times: axles at x = +2.45, 0, -2.45, left and right. The right side is the same corner rotated 180 degrees. Never model the six by hand; fix the function and rebuild.
+
+STEP 3 - ROVER BODY
+Six-wheel lunar hauler about 7 m long: two frame rails, cross members, skid plate, an off-white cab with a sloped windshield and roof light bar at the front, cargo and a small crane at the back, solar panel mast, antenna, hoses. Dust mixed into every material near the ground and on upward faces. Narrow the frame rails so the new corners fit; delete any old wheels or suspension.
+
+STEP 4 - PHYSICS RIG (Bullet)
+- Chassis: one hidden ACTIVE box proxy, 1,800 kg, every body part parented to it.
+- Per corner (hidden simple proxies, visible parts parented): lower arm 10 kg, upper arm 6, upright 25, wheel 40 (CYLINDER shape), damper body 5, damper rod 3, preload collar 5. The two dampers of a corner are one body pair; springs and drive shafts only follow the parts they sit on, to keep the solver light.
+- Joints: HINGE at both frame pivots, the lower ball joint, the axle and the damper top; POINT at the upper ball joint and damper bottom; SLIDER in the damper; GENERIC_SPRING (SPRING2) body to collar; collar locked to the rod at the preload offset.
+- Spring rate per corner from frequency: m = 1,800 / 6, k = m x (2 pi x 1.0 Hz)^2 / MR^2, damping c = 2 x 0.35 x (2 pi x 1.0) x m / MR^2, preload = (m x g / MR) / k. MR = motion ratio measured from the linkage. Print k, c, MR, preload.
+- Bump stops at +-0.12 m wheel travel.
+- World: Moon gravity 1.62 m/s2, 120 substeps, 60 iterations, split impulse, margin 2 mm, restitution 0, no deactivation. Each part type on its own collision layer, only wheels touch the ground.
+- Friction 0.8 on tyres and ground. Bullet multiplies the two, so low values make the wheels spin.
+- Drive: MOTOR on every wheel, target 2 m/s / 0.75 m, max impulse 260, ramped from zero. Check the sign on the first bake.
+- Guide: keeps the chassis on y = 0 pointing along +X. Heave, pitch and roll free.
+- Count the rigid bodies and constraints and report them.
+
+STEP 5 - RANDOM GROUND
+- Moon terrain with craters and scattered rocks, regolith material.
+- Drive corridor: first 4 m flat for settling, then random bumps AND dips 6-16 cm high, 0.2-0.4 m wide, placed independently for the left and right wheel tracks so the two sides never hit the same bump at the same time. That makes the body roll and pitch, which is what shows the suspension working.
+- Physics ground: a strip of thin passive convex pieces (5 cm apart) under each wheel track, following the visible terrain height exactly. Keep rocks out of the corridor.
+
+STEP 6 - BAKE AND CHECK
+- 204 settle frames + 144 clip frames.
+- Report: worst joint gap (target under 1 mm), mean and min/max speed, pitch and roll range (expect a few degrees, never more than 6), damper length range per corner, frames with all six wheels in the air (should be zero).
+- If any corner comes apart or the rover jumps, find the cause (collision layers, substeps, preload, motor impulse too high), fix and bake again.
+
+STEP 7 - THREE SHOTS
+All cameras on a dolly that follows a smoothed chassis position, each already moving on the first frame. Vertical sensor fit.
+1. close: 50-70 mm at wheel height, on the front corner, dampers and arms filling the frame.
+2. low: low front three-quarter at about 0.6 m height, 35 mm, the whole rover coming toward the lens.
+3. track: side tracking shot, 32 mm, 9 m out, eye height.
+Black space world, one low hard sun (strength 9, 12 degrees elevation, from the side-back), cool headlights.
+Cycles 864 x 1536 or 1080 x 1920, 64 samples, denoise, motion blur, AgX Medium High Contrast. Contact sheet of each shot first, then all frames as PNG plus MP4 per shot. Skip frames that already exist so I can resume.
+
+DELIVER
+The build and drive scripts, three MP4s, contact sheets, and a metrics JSON.</pre>
+<button onclick="navigator.clipboard.writeText(document.getElementById('p').innerText);this.textContent='copied';window.goatcounter&&window.goatcounter.count&&window.goatcounter.count({path:'copy/six-corners',title:'copy six-corners prompt',event:true})">copy prompt</button>
+</div><script data-goatcounter="https://sjfxai.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script></body></html>

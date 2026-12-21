@@ -1,0 +1,66 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>suspension corner | Jin</title><link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="../../style.css"></head>
+<body><div class="wrap" style="padding-top:6vh">
+<a class="back" href="../">&larr; all prompts</a>
+<h1>suspension corner</h1>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><img class="hero" src="cover.jpg" alt="detailed suspension corner rolling in Blender"><img class="hero" src="parts.jpg" alt="suspension parts flying into place"></div>
+<h2 style="font-size:18px;margin:28px 0 8px">The prompt</h2>
+<pre id="p">You are my Blender technical artist. Using Python in Blender 5.2, run headless, build ONE double-wishbone suspension corner of an off-road vehicle in full detail, then prove it works with real rigid-body physics. Every component is its own object, and nothing on the suspension is keyframed. Work in the steps below. After each step render a still, look at it yourself, report the numbers I ask for and fix problems before moving on.
+
+UNITS AND AXES
+Metres, kg, seconds, 24 fps. X = travel direction, +Y = outboard, Z = up. Linkage points below are (y, z) in the x = 0 plane. One script, three modes from the command line: assemble | drop | roll.
+
+STEP 1 - PARTS LIST FIRST
+Post a table of every part with its job, what it bolts to, how the load travels through it, size and material. Wait for my OK. No part without a job, no rod that ends in nothing.
+
+STEP 2 - GEOMETRY
+- Lower arm: frame pivot (0.60, 0.62) to ball joint (1.22, 0.56). A-shape, legs spread +-0.42 m along X at the frame.
+- Upper arm: frame pivot (0.66, 0.97) to ball joint (1.20, 0.94). Legs spread +-0.50 m.
+- Wheel centre (1.62, 0.75), rolling radius 0.75 m.
+- Twin dampers at x = +-0.15: top on a tower at (0.74, 1.50), bottom on the LOWER arm at (1.02, 0.635).
+- Drive shaft from (0.57, 0.78) to (1.10, 0.75).
+- Solve the four-bar linkage (lower arm angle -&gt; both ball joints, wheel centre, damper bottom). Print the motion ratio (damper travel per metre of wheel travel) and the scrub (sideways tyre movement per metre of travel).
+
+STEP 3 - PARTS (build in this order, one named object each)
+1. Frame: two rails, vertical posts, diagonal brace, clevis brackets (two plates per pivot), damper tower, a row of 17 bolts on each rail, lightening holes.
+2. Differential with cooling fins and the inner CV joint.
+3. Lower arm and upper arm: box-section legs, cross tube, a steel bush sleeve with a black rubber bush at each frame pivot, a ball-joint boss at the outer end.
+4. Upright: cast knuckle with ribs, two ball joints, outer CV joint.
+5. Drive shaft with two rubber boots.
+6. Twin coil-over dampers: body with a piggyback reservoir, seal head, chrome rod, spring seats, bump stop, coil spring (separate object).
+7. Hub, vented brake disc with 36 cooling vanes, floating caliper with a brake hose stub.
+8. Wheel: off-road tyre with deep tread blocks, steel rim, inner rim barrel.
+9. Fasteners: pivot bolts with nuts and washers, damper pins, lug nuts.
+Count the primitives as you build and report the total and the object count.
+
+STEP 4 - MATERIALS (Principled BSDF, use CC0 photo textures for painted and cast metal)
+Frame dark blue-grey paint (0.055, 0.06, 0.07) roughness 0.5; arms light grey paint roughness 0.42; upright cast iron (0.16, 0.16, 0.165) metallic 1 roughness 0.6 with a fine bump; bolts zinc (0.62, 0.6, 0.52) metallic 1 roughness 0.36; damper rods chrome roughness 0.09; damper bodies orange paint (0.7, 0.16, 0.02); springs yellow paint (0.75, 0.5, 0.03); disc steel roughness 0.32; boots and bushes black rubber roughness 0.55. Paint wear only on the edges, not everywhere.
+
+STEP 5 - PHYSICS RIG (Bullet)
+- Hidden simple proxy bodies carry the physics; the detailed visible parts are their children.
+- Bodies and masses: chassis/frame 300 kg (the sprung mass of one corner), lower arm 10, upper arm 6, upright 25, wheel 40 (CYLINDER shape), damper body 5, damper rod 3, preload collar 5. The two dampers act as one body pair in the solver; the springs and drive shaft only follow the parts they sit on.
+- Joints: HINGE at both frame pivots and at the axle, ball joint (POINT) at the upper ball joint, HINGE at the lower ball joint, SLIDER inside the damper, GENERIC_SPRING (SPRING2) between damper body and collar, collar locked to the rod at the preload offset.
+- Spring rate from frequency, not by guessing: k = m x (2 pi x 1.0 Hz)^2 / MR^2, damping c = 2 x 0.30 x (2 pi x 1.0) x m / MR^2, preload = (m x g / MR) / k, with m = 300 kg. Print k, c and the preload in mm. The preload collar stops the corner from sagging at frame 1.
+- World: Earth gravity 9.81, 120 substeps, 60 iterations, split impulse, collision margin 2 mm, restitution 0, no deactivation. Each part type on its own collision layer; only the wheel touches the ground.
+- Friction 0.3 on tyre and ground; remember Bullet multiplies the two values.
+- The frame may only move up and down (a hidden carrier holds X, Y and all rotations).
+
+STEP 6 - THREE MODES
+1. assemble (no physics): start exploded, each group 0.3-1.5 m away along its natural direction, then fly in one group at a time in build order (frame, differential, lower arm, upper arm, upright, drive shaft, damper rods, springs, damper bodies, bolts and pins, hub, disc, caliper, tyre and rim, lug nuts). Hold 16 frames, a new group every 8 frames, 14 frames per move, ease-out cubic. Camera 42 mm slowly zooming to 56 mm at the end.
+2. drop: lift the corner 0.30 m and release it. It lands, bounces and settles on its spring within about 2 s (120 frames).
+3. roll: the carrier pulls the frame forward, easing in over 1.5 s to 2 m/s, then 97 frames over six smooth bumps (heights 8-16 cm, one 10 cm dip, widths 0.1-0.3 m) on a ground track. The wheel has no motor; only the ground turns it. 96 frames of pre-roll before the clip.
+Ground physics: thin passive convex prisms that follow the bump profile.
+
+STEP 7 - CHECK AFTER EVERY BAKE
+Report: worst joint gap over the clip (target under 0.05 mm), damper length range against the rest length, frame height range, wheel height range, and that every value is finite. If a part drifts off its joint or the corner jumps, fix the cause (collision layers, substeps, preload) and bake again.
+
+STEP 8 - LIGHT, CAMERA, RENDER
+- White studio world at strength 0.42. Three area lights: key 330 W, size 3.5 m, front-right high, warm (1.0, 0.97, 0.93); rim 300 W, size 2.5 m, behind, cool (0.9, 0.95, 1.0); fill 90 W, size 3 m, low on the other side.
+- Cameras parented to a dolly that follows the frame: roll view 55 mm from the front-outside at wheel height; close view 70 mm on the dampers and ball joints; front view 42 mm; inside view 50 mm from behind the frame. Vertical sensor fit.
+- Cycles 1080 x 1920, 64 samples, denoise, AgX Medium High Contrast, motion blur 0.4 only in roll mode.
+- Render one still per mode first, then the full clips as PNG frames plus MP4.
+
+DELIVER
+corner.py, the three clips, a still contact sheet and a metrics JSON per mode.</pre>
+<button onclick="navigator.clipboard.writeText(document.getElementById('p').innerText);this.textContent='copied';window.goatcounter&&window.goatcounter.count&&window.goatcounter.count({path:'copy/suspension-corner',title:'copy suspension-corner prompt',event:true})">copy prompt</button>
+</div><script data-goatcounter="https://sjfxai.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script></body></html>

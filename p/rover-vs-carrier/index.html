@@ -1,0 +1,48 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>rover vs carrier | Jin</title><link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="../../style.css"></head>
+<body><div class="wrap" style="padding-top:6vh">
+<a class="back" href="../">&larr; all prompts</a>
+<h1>rover vs carrier</h1>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><img class="hero" src="before.jpg" alt="first try: a simple moon rover"><img class="hero" src="after.jpg" alt="now: a 176 m city carrier"></div>
+<h2 style="font-size:18px;margin:28px 0 8px">The prompt</h2>
+<pre id="p">You are my Blender technical artist. Using Python in Blender 5.2, run headless, build [THE MACHINE: e.g. a moon rover, a crane, a landing gear, a walking tank] so it looks and moves like the real thing. Do not jump to a finished model. Follow the three rules below the whole time, and the steps after them in order.
+
+Start by asking me with AskUserQuestion: which machine, real size, what it should do on screen (drive, lift, fold, walk), how real it should look, and the output (stills, clips, both).
+
+RULE 1 - NAME EVERY PART BEFORE BUILDING
+- Research how the real machine is built first: find real photos and diagrams and describe what you see.
+- Write a parts table: name, job, what it connects to, how the load travels through it, size in metres, material. Group it big to small: main structure, mechanisms, drive, fasteners, pipes and cables.
+- Post the table and wait for my OK before modelling.
+- No part without a job. No rod that ends in nothing, no springs overlapping, every pivot has a pin, bushes and a fastener.
+- Every part is its own named object with its origin on its pivot.
+
+RULE 2 - REAL PHYSICS, NO HAND ANIMATION
+- Moving parts are Bullet rigid bodies joined by constraints: HINGE for pivots, POINT for ball joints, SLIDER for dampers and rams, GENERIC_SPRING (SPRING2) for springs. Only drive what the real machine drives (a MOTOR constraint on wheels, a slider motor on a ram); everything else moves because of physics.
+- Use hidden simple proxy bodies (boxes, cylinders, convex hulls) for physics and parent the detailed parts to them. Proxies should be about the size of the real parts.
+- Spring rates from frequency, never guessed: k = m x (2 pi x f)^2 / MR^2 with f about 1.0 Hz, damping c = 2 x zeta x (2 pi x f) x m / MR^2 with zeta 0.3-0.35, MR = motion ratio measured from the linkage. Add a preload so it sits at ride height at frame 1. Print k, c, MR and preload.
+- Real gravity for the setting (9.81 on Earth, 1.62 on the Moon), 120 substeps per frame, 60 solver iterations, split impulse, margin 2 mm, restitution 0, no deactivation.
+- Friction: Bullet multiplies the values of the two bodies. 0.3 x 0.3 is only 0.09. Use 0.5-0.9 on both for tyres on ground.
+- Each part type on its own collision layer, so linked parts never collide with each other. Wheels use the CYLINDER shape. For the ground use thin convex prisms that follow the visible terrain.
+- Test one unit alone first (one wheel, one suspension corner, one leg): drop it, then roll it over bumps. Only when it is stable, copy it across the machine with one function.
+
+RULE 3 - CHECK YOUR OWN WORK, AGAIN AND AGAIN
+- After every step render a still or a 12-frame contact sheet and look at it yourself.
+- Measure after every bake: worst joint gap (target under 1 mm), parts going through each other, speed, pitch and roll, spring travel against its limits, any value that goes non-finite.
+- Write a short fix list, fix it, check again. Tell me plainly what still looks fake or toy-like; never just say it&#x27;s done.
+- Before the final render, put one of your frames next to a real photo of the machine and list the differences: detail density, edge wear, scale cues, light.
+
+STEPS
+1. Parts table (Rule 1), wait for OK.
+2. Big form in clay (Workbench), 3 options from one camera. I pick one.
+3. Main parts, then mechanisms, then fasteners and pipes. Clay stills after each group.
+4. Materials: Principled BSDF with CC0 photo textures; painted metal with wear only on the edges, cast metal with a fine bump, chrome for rods, rubber for tyres and boots, dust on lower and upward faces.
+5. Physics on one unit (Rule 2), measured. Then the full machine, measured.
+6. Assembly clip: parts fly in one group at a time in build order, ease-out, from an exploded layout. Use a viewport look for it: grey background, floor grid, red and green axis lines, flat tinted colours per group, mesh edge lines.
+7. Three final shots, each 3-4 s: a low wide hero (24-32 mm, camera near the ground), a close detail (70-85 mm on the moving mechanism), a fly-through or tracking shot (21-35 mm). Cameras move at constant speed, already moving on the first and last frame, no ease, no shake.
+8. Light: one hard low key light plus a weak fill, a dark or real-world backdrop with parallax, AgX, a little grain and vignette.
+9. Render: Cycles 1080 x 1920, test frames at 40 samples first, then the full clip at 96-128 samples with denoise and motion blur. Skip frames that already exist so I can resume.
+
+DELIVER
+The scripts, clay stills, the parts table, physics test clips, the assembly clip, the three final MP4s, and a short report with the measured numbers and what still looks fake.</pre>
+<button onclick="navigator.clipboard.writeText(document.getElementById('p').innerText);this.textContent='copied';window.goatcounter&&window.goatcounter.count&&window.goatcounter.count({path:'copy/rover-vs-carrier',title:'copy rover-vs-carrier prompt',event:true})">copy prompt</button>
+</div><script data-goatcounter="https://sjfxai.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script></body></html>

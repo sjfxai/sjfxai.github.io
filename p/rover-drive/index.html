@@ -1,0 +1,67 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>moon rover | Jin</title><link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="../../style.css"></head>
+<body><div class="wrap" style="padding-top:6vh">
+<a class="back" href="../">&larr; all prompts</a>
+<h1>moon rover</h1>
+<img class="hero" src="cover.jpg" alt="six-wheel moon rover driving on the moon in Blender">
+<h2 style="font-size:18px;margin:28px 0 8px">The prompt</h2>
+<pre id="p">You are my Blender technical artist. Using Python in Blender 5.2, run headless (blender --factory-startup -b --python build.py), build a six-wheel lunar rover that drives over bumpy moon ground on real rigid-body physics. Nothing on the rover is keyframed: motors turn the wheels, friction moves the rover, springs do the rest. Work in the steps below, in order. After each step, render a check image, look at it yourself, report the numbers I ask for, and fix problems before moving on.
+
+UNITS AND AXES
+Metres, kilograms, seconds. +X = driving direction, +Y = left, Z = up. 24 fps. One script builds everything from an empty scene, so I can re-run it.
+
+STEP 1 - PARTS LIST FIRST
+Before modelling, post a table of every part: name, job, what it connects to, size, material. Wait for my OK.
+
+STEP 2 - CHASSIS AND CAB
+- Two frame rails 6.3 x 0.16 x 0.24 m at y = +-0.72, z = 1.16, with 8 thin ribs each.
+- 7 cross members 0.14 x 1.5 x 0.18 m along the rails. Belly skid plate 5.2 x 1.1 x 0.03 m at z = 1.0.
+- Cab at the front: box 2.3 x 2.04 x 1.5 m centred at x = 1.5, z = 2.17, top front edge pulled back into a sloped windshield (from z 1.98 to 2.65). Bevel modifier 0.11 m, 4 segments, harden normals.
+- Details: split windshield panes, wipers, side windows, lower armour panels, roof rails, roof light bar with 5 round lamps, two headlights, amber and red marker lights, antenna, hoses, a small crane arm and a gold-foil-wrapped cargo drum at the back, solar panel on a mast.
+- Materials (Principled BSDF): off-white paint (0.62, 0.61, 0.58) roughness 0.42; dark grey paint roughness 0.5; dark metal metallic 1 roughness 0.42; steel metallic 1 roughness 0.28; orange paint (0.72, 0.17, 0.02) roughness 0.4; gold foil metallic 1 roughness 0.24 with a crinkle bump from a Voronoi distance-to-edge texture; glass with a clear coat. Every material gets a regolith dust mix: more dust near the ground and on upward faces, broken up by noise.
+
+STEP 3 - WHEELS
+- 6 wheels, radius 0.78 m (rolling radius 0.75), width 0.6 m, axles at x = +2.45, 0, -2.45 and y = +-1.62.
+- Mining haul-truck style: deep chevron tread blocks around the tyre, orange steel rim, bolt ring, hub cap. Tyre black rubber roughness 0.78 with a fine bump.
+- Look at real photos of haul-truck wheels before modelling; do not guess the tread.
+
+STEP 4 - SUSPENSION (double wishbone, one per wheel, every part its own object with its origin on its pivot)
+- Lower arm: two rods (radius 0.038) from frame pivots at x +-0.36, y = 0.72, z = 1.06 to the lower ball joint.
+- Upper arm: two rods (radius 0.03) from y = 0.72, z = 1.25 to the upper ball joint.
+- Upright: hub motor drum (radius 0.2), flange (radius 0.24), knuckle between the two ball joints, stub axle.
+- Damper: body (radius 0.05) from a shock tower on the chassis at z = 1.72, rod (radius 0.026, 0.62 m long) to the upright. Coil spring around it, 7 turns, coil radius 0.085, wire 0.014.
+- Tie rod from the chassis to the upright.
+Mirror for the right side.
+
+STEP 5 - PHYSICS RIG (Bullet)
+- Chassis: one hidden box proxy at the centre of mass, ACTIVE, 1,800 kg. Every body part is parented to it.
+- Per corner, ACTIVE bodies: lower arm 8 kg, upper arm 6 kg, upright 25 kg, wheel 40 kg (hidden CYLINDER proxy, the visible wheel parented to it), damper body 4 kg, damper rod 2 kg, a hidden preload collar 5 kg.
+- Constraints: HINGE at both frame pivots, at the lower ball joint and at the axle; POINT at the upper ball joint and the damper bottom; HINGE at the damper top; SLIDER between damper body and rod; GENERIC_SPRING (type SPRING2) between damper body and collar; GENERIC lock between collar and rod with the preload offset.
+- Spring rate: do not guess. Sprung mass per corner m = 1,800 / 6. Measure the motion ratio MR (damper travel per metre of wheel travel) from the arm geometry. k = m x (2 pi x 1.0 Hz)^2 / MR^2, damping c = 2 x 0.35 x (2 pi x 1.0) x m / MR^2, preload = (m x g / MR) / k. Print k, c, MR and preload.
+- Collisions: each part type on its own collision layer so arms, uprights and dampers never touch each other. Only wheels touch the ground. Restitution 0, no deactivation, collision margin 2 mm.
+- World: gravity 1.62 m/s2 (Moon), 120 substeps per frame, 60 solver iterations, split impulse on.
+- Friction: 0.5 on the tyres and 0.5 on the ground. Bullet multiplies the two values, so 0.3 on each gives only 0.09 and the wheels spin in place.
+- Drive: a MOTOR constraint on every wheel against its upright, target about 2 m/s / 0.75 m, max impulse 80, ramped up from zero. Check the motor sign on the first bake; if the rover reverses, flip it.
+- Guide: a constraint that keeps the chassis on the line y = 0 pointing along +X. Heave, pitch and roll stay free.
+
+STEP 6 - GROUND
+- Lunar terrain about 150 x 150 m: rolling noise, 40-50 craters 1-7 m across, 900 scattered rocks with a few large ones near the path. Regolith material dark grey-brown (0.105, 0.098, 0.09), roughness 0.95.
+- Drive corridor along +X, 5 cm mesh resolution: flat for the first 4 m (settle and speed-up), then low rolls and single-wheel ridges 10-18 cm high, 0.25-0.36 m wide, alternating sides. No rocks in the corridor.
+- Physics ground: rows of thin passive convex prisms (5 cm apart) under the two wheel tracks that follow the visible height exactly. Do not use the big terrain mesh as the collider.
+
+STEP 7 - BAKE AND CHECK
+- 204 frames of settle and acceleration, then a 144-frame clip (6 s).
+- Report per frame and as min/max: worst joint gap (target under 0.2 mm), chassis speed (target 1.6-2.1 m/s), pitch and roll (target within +-3 degrees), heave, wheel slip per wheel, and whether all six wheels are ever in the air at once (should never happen).
+- If the chassis launches upward, first check that arm and damper collision layers are separate, then substeps, then the preload. Fix and bake again before rendering.
+
+STEP 8 - LIGHT, CAMERA, RENDER
+- Black space world (0.003, 0.0035, 0.0045). One sun, strength 9, angle 0.6 degrees, 12 degrees above the horizon, from the side-back. Two cool headlights (spot, 1,100 W, 70 degrees).
+- Camera: 32 mm, depth of field f/4 focused on the cab, 9 m to the side and 5.6 m ahead, 0.5 m above the ground. It follows a 1-second moving average of the chassis position, so it glides instead of shaking, and rides over the terrain height smoothly.
+- Hide rocks that the camera would pass through.
+- Cycles, 1080 x 1920 vertical, 96 samples, denoise, motion blur shutter 0.5, AgX Medium High Contrast, exposure +0.8. Light grain and vignette.
+- First render a 12-frame contact sheet and a Workbench preview. Only then render all 144 frames to PNG and encode an MP4. The render should skip frames that already exist, so I can resume it.
+
+DELIVER
+build.py and drive.py, the MP4, the contact sheet, and a metrics JSON with the numbers from step 7.</pre>
+<button onclick="navigator.clipboard.writeText(document.getElementById('p').innerText);this.textContent='copied';window.goatcounter&&window.goatcounter.count&&window.goatcounter.count({path:'copy/rover-drive',title:'copy rover-drive prompt',event:true})">copy prompt</button>
+</div><script data-goatcounter="https://sjfxai.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script></body></html>
